@@ -187,13 +187,14 @@ func (s SecretsModule) serviceName() (string, error) {
 // as a plain secret without them. The key must not be empty or longer
 // than 256 bytes; the value may be at most MaxSecretSize bytes, or empty,
 // which Get returns empty. On macOS a plain empty value replaces the
-// Keychain item, deleting it and adding it again without its other
-// attributes: another app the old item let read it is asked again, and a
-// Set that fails meanwhile leaves no secret under key. Set never shows the
-// prompt of a presence, the one it stores included; on macOS it may ask
-// the user, as Get may, to let the app change what another app, or a
-// build not signed with the same identity, stored in the login keychain.
-// At most one options value is allowed.
+// login keychain's item, deleting it and adding it again without its
+// other attributes: another app the old item let read it is asked again,
+// and a Set that fails meanwhile leaves key without a secret, or with the
+// one stored with options before. Set never shows the prompt of a
+// presence, the one it stores included; on macOS it may ask the user, as
+// Get may, to let the app change what another app, or a build not signed
+// with the same identity, stored in the login keychain. At most one
+// options value is allowed.
 func (s SecretsModule) Set(key string, value []byte, options ...SecretOptions) error {
 	if len(options) > 1 {
 		panic("mygo: Secrets.Set accepts at most one options value")
