@@ -76,34 +76,34 @@ func TestSecretSetEmpty(t *testing.T) {
 	service := testSecretService(t, "replaced", "new")
 
 	for _, empty := range [][]byte{nil, {}} {
-		if err := s.SetSecret(service, "replaced", []byte("old")); err != nil {
+		if err := s.SetSecret(service, "replaced", []byte("old"), platform.SecretOptions{}); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.SetSecret(service, "replaced", empty); err != nil {
+		if err := s.SetSecret(service, "replaced", empty, platform.SecretOptions{}); err != nil {
 			t.Fatal(err)
 		}
-		if got, err := s.Secret(service, "replaced"); err != nil || len(got) != 0 {
+		if got, err := s.Secret(service, "replaced", ""); err != nil || len(got) != 0 {
 			t.Fatalf("Secret after storing %#v over \"old\" = %q, %v; want empty", empty, got, err)
 		}
 	}
 
-	if err := s.SetSecret(service, "new", nil); err != nil {
+	if err := s.SetSecret(service, "new", nil, platform.SecretOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.Secret(service, "new"); err != nil || len(got) != 0 {
+	if got, err := s.Secret(service, "new", ""); err != nil || len(got) != 0 {
 		t.Fatalf("Secret of a new empty secret = %q, %v; want empty", got, err)
 	}
-	if err := s.SetSecret(service, "new", []byte("again")); err != nil {
+	if err := s.SetSecret(service, "new", []byte("again"), platform.SecretOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.Secret(service, "new"); err != nil || string(got) != "again" {
+	if got, err := s.Secret(service, "new", ""); err != nil || string(got) != "again" {
 		t.Fatalf("Secret after replacing an empty secret = %q, %v; want \"again\"", got, err)
 	}
 
 	if err := s.DeleteSecret(service, "new"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Secret(service, "new"); !errors.Is(err, platform.ErrSecretNotFound) {
+	if _, err := s.Secret(service, "new", ""); !errors.Is(err, platform.ErrSecretNotFound) {
 		t.Fatalf("Secret after DeleteSecret: %v, want ErrSecretNotFound", err)
 	}
 }
@@ -123,7 +123,7 @@ func TestSecretSetEmptyDuplicate(t *testing.T) {
 		err = k.setEmpty(service, "raced", func() int32 {
 			if !raced {
 				raced = true
-				if err := s.SetSecret(service, "raced", []byte("other")); err != nil {
+				if err := s.SetSecret(service, "raced", []byte("other"), platform.SecretOptions{}); err != nil {
 					t.Error(err)
 				}
 			}
@@ -133,7 +133,7 @@ func TestSecretSetEmptyDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.Secret(service, "raced"); err != nil || len(got) != 0 {
+	if got, err := s.Secret(service, "raced", ""); err != nil || len(got) != 0 {
 		t.Fatalf("Secret after a Set raced the empty one = %q, %v; want empty", got, err)
 	}
 

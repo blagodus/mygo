@@ -91,7 +91,10 @@ func (k *keychainAPI) status(op string, s int32) error {
 
 func osStatus(r uintptr) int32 { return int32(uint32(r)) }
 
-func (secrets) SetSecret(service, account string, secret []byte) (err error) {
+func (secrets) SetSecret(service, account string, secret []byte, options platform.SecretOptions) (err error) {
+	if options.ThisDeviceOnly || options.Presence != platform.SecretPresenceNone {
+		return platform.Unsupported("keychain: the login keychain keeps no secret of this device only or of the user's presence")
+	}
 	k := keychain()
 	if k.err != nil {
 		return k.err
@@ -157,7 +160,7 @@ func (k *keychainAPI) setEmpty(service, account string, add func() int32) error 
 	return k.status("add", errSecDuplicateItem)
 }
 
-func (secrets) Secret(service, account string) (secret []byte, err error) {
+func (secrets) Secret(service, account, _ string) (secret []byte, err error) {
 	k := keychain()
 	if k.err != nil {
 		return nil, k.err
