@@ -97,9 +97,9 @@ const preferencesScriptIndex = 1
 // pageScripts are the scripts a page of the window gets at document start:
 // the bridge, the preferences of the page and the preload script.
 // It binds the controls of a title bar the first time a window has a page
-// (bindTitleBarControls).
+// (bindTitleBarControls), in builds that have pages (webViewBuilt).
 func (w *Window) pageScripts() []platform.UserScript {
-	if !w.content {
+	if webViewBuilt && !w.content {
 		bindTitleBarControls()
 	}
 	scripts := []platform.UserScript{{Source: w.bridgeScript()}, {Source: preferencesScript()}}
