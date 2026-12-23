@@ -31,9 +31,6 @@ func TestMain(m *testing.M) {
 		calls <- func() { fn(); close(done) }
 		<-done
 	}
-	// Load the module on the main thread: on Linux, Swift takes the thread that
-	// loads it for the main actor's. The tests report an error.
-	uses.NewMixer()
 	go func() { os.Exit(m.Run()) }()
 	for fn := range calls {
 		onMain.Store(true)
